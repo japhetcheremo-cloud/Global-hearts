@@ -1,0 +1,6 @@
+Django==5.2.19
+Pillow
+whitenoise
+dj-database-url
+psycopg[binary]
+python-dotenv
