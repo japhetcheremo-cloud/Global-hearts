@@ -1,0 +1,95 @@
+{% extends "adminpanel/admin_base.html" %}
+{% block title %}Website Content Management — {{ site_settings.site_name }}{% endblock %}
+
+{% block admin_content %}
+<div style="margin-bottom:1.25rem;">
+  <span class="eyebrow" style="margin-bottom:0.2rem;">CMS</span>
+  <h1 style="font-size:1.9rem; margin:0;">Website Content Management</h1>
+  <p style="color:var(--text-muted); margin:0.35rem 0 0;">Update branding, hero photo, homepage copy, announcements, safety guidelines, terms, and footer.</p>
+</div>
+
+<form method="post" enctype="multipart/form-data" class="card" style="display:grid; gap:1.25rem;">
+  {% csrf_token %}
+  <h2 style="font-size:1.25rem; margin:0; color:var(--primary);">1. Branding &amp; Announcements</h2>
+  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:1rem;">
+    <div class="form-group"><label class="form-label">Website Name</label>{{ form.site_name }}</div>
+    <div class="form-group"><label class="form-label">Slogan / Tagline</label>{{ form.site_tagline }}</div>
+    <div class="form-group"><label class="form-label">Logo Image (Optional)</label>{{ form.logo }}</div>
+  </div>
+  <div style="display:grid; grid-template-columns:auto 1fr; gap:1rem; align-items:center;">
+    <label style="display:flex; gap:0.45rem; align-items:center; font-weight:600;">{{ form.announcement_active }} Show Announcement Banner</label>
+    <div>{{ form.announcement_text }}</div>
+  </div>
+
+  <h2 style="font-size:1.25rem; margin:0.5rem 0 0; color:var(--primary);">2. Hero Section</h2>
+  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:1rem;">
+    <div class="form-group"><label class="form-label">Hero Badge</label>{{ form.hero_badge_text }}</div>
+    <div class="form-group"><label class="form-label">Hero Heading</label>{{ form.hero_heading }}</div>
+    <div class="form-group"><label class="form-label">Hero Emphasis Word</label>{{ form.hero_heading_emphasis }}</div>
+    <div class="form-group"><label class="form-label">Hero Photograph Override</label>{{ form.hero_image }}</div>
+  </div>
+  <div class="form-group"><label class="form-label">Hero Description</label>{{ form.hero_description }}</div>
+
+  <h2 style="font-size:1.25rem; margin:0.5rem 0 0; color:var(--primary);">3. Homepage Sections</h2>
+  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:1rem;">
+    <div class="form-group"><label class="form-label">How It Works Eyebrow</label>{{ form.how_it_works_eyebrow }}</div>
+    <div class="form-group"><label class="form-label">How It Works Heading</label>{{ form.how_it_works_heading }}</div>
+    <div class="form-group"><label class="form-label">Step 1 Title</label>{{ form.step_1_title }}</div>
+    <div class="form-group"><label class="form-label">Step 1 Description</label>{{ form.step_1_description }}</div>
+    <div class="form-group"><label class="form-label">Step 2 Title</label>{{ form.step_2_title }}</div>
+    <div class="form-group"><label class="form-label">Step 2 Description</label>{{ form.step_2_description }}</div>
+    <div class="form-group"><label class="form-label">Step 3 Title</label>{{ form.step_3_title }}</div>
+    <div class="form-group"><label class="form-label">Step 3 Description</label>{{ form.step_3_description }}</div>
+  </div>
+
+  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:1rem;">
+    <div class="form-group"><label class="form-label">Promise Eyebrow</label>{{ form.promise_eyebrow }}</div>
+    <div class="form-group"><label class="form-label">Promise Heading</label>{{ form.promise_heading }}</div>
+  </div>
+  <div class="form-group"><label class="form-label">Promise Description</label>{{ form.promise_description }}</div>
+
+  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:1rem;">
+    <div class="form-group"><label class="form-label">Promise 1 Title</label>{{ form.promise_1_title }}</div>
+    <div class="form-group"><label class="form-label">Promise 1 Description</label>{{ form.promise_1_description }}</div>
+    <div class="form-group"><label class="form-label">Promise 2 Title</label>{{ form.promise_2_title }}</div>
+    <div class="form-group"><label class="form-label">Promise 2 Description</label>{{ form.promise_2_description }}</div>
+    <div class="form-group"><label class="form-label">Promise 3 Title</label>{{ form.promise_3_title }}</div>
+    <div class="form-group"><label class="form-label">Promise 3 Description</label>{{ form.promise_3_description }}</div>
+  </div>
+
+  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:1rem;">
+    <div class="form-group"><label class="form-label">Membership Eyebrow</label>{{ form.membership_eyebrow }}</div>
+    <div class="form-group"><label class="form-label">Customer Care Heading</label>{{ form.customer_care_heading }}</div>
+    <div class="form-group"><label class="form-label">Customer Care Description</label>{{ form.customer_care_description }}</div>
+  </div>
+  <div class="form-group"><label class="form-label">Membership Summary</label>{{ form.membership_summary }}</div>
+
+  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:1rem;">
+    <div class="form-group"><label class="form-label">Final CTA Heading</label>{{ form.final_cta_heading }}</div>
+    <div class="form-group"><label class="form-label">Final CTA Emphasis</label>{{ form.final_cta_emphasis }}</div>
+    <div class="form-group"><label class="form-label">Final CTA Subheading</label>{{ form.final_cta_subheading }}</div>
+  </div>
+
+  <h2 style="font-size:1.25rem; margin:0.5rem 0 0; color:var(--primary);">4. Safety, Terms, Contact &amp; Footer</h2>
+  <div class="form-group"><label class="form-label">Safety Guidelines Intro</label>{{ form.safety_guidelines_intro }}</div>
+  <div class="form-group"><label class="form-label">Safety Guidelines (Separate cards with a blank line)</label>{{ form.safety_guidelines_content }}</div>
+  <div class="form-group"><label class="form-label">Terms &amp; Conditions (Separate sections with a blank line)</label>{{ form.terms_and_conditions_content }}</div>
+
+  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:1rem;">
+    <div class="form-group"><label class="form-label">Contact Heading</label>{{ form.contact_heading }}</div>
+    <div class="form-group"><label class="form-label">Contact Subheading</label>{{ form.contact_subheading }}</div>
+    <div class="form-group"><label class="form-label">Contact Email</label>{{ form.contact_email }}</div>
+  </div>
+  <div class="form-group"><label class="form-label">Contact Page Note</label>{{ form.contact_note }}</div>
+  <div class="form-group"><label class="form-label">Footer Description</label>{{ form.footer_description }}</div>
+  <div class="form-group"><label class="form-label">Footer Copyright &amp; Safety Notice</label>{{ form.footer_copyright_note }}</div>
+
+  <button type="submit" class="btn btn-primary btn-pill btn-xl">Publish Website Content Updates</button>
+</form>
+
+<style>
+  form input[type="text"], form input[type="email"], form textarea {
+    width: 100%; padding: 0.65rem 0.85rem; border-radius: 0.75rem; border: 1px solid var(--border); font-family: var(--font-sans);
+  }
+</style>
+{% endblock %}

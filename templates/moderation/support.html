@@ -1,0 +1,63 @@
+{% extends "member_base.html" %}
+{% block title %}Contact Support — {{ site_settings.site_name }}{% endblock %}
+
+{% block member_content %}
+<div style="margin-bottom:1.25rem;">
+  <span class="eyebrow" style="margin-bottom:0.2rem;">CUSTOMER CARE</span>
+  <h1 style="font-size:1.9rem; margin:0;">Contact Support</h1>
+</div>
+
+<div style="display:grid; gap:1.5rem;">
+  {% if whatsapp_url or telegram_url %}
+    <div class="card" style="display:flex; flex-wrap:wrap; gap:0.75rem; align-items:center;">
+      <strong style="margin-right:auto;">Need instant assistance?</strong>
+      {% if whatsapp_url %}
+        <a href="{{ whatsapp_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-pill btn-md">{{ site_settings.whatsapp_display_name }}</a>
+      {% endif %}
+      {% if telegram_url %}
+        <a href="{{ telegram_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-telegram btn-pill btn-md">{{ site_settings.telegram_display_name }}</a>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  <div class="card">
+    <h2 style="font-size:1.3rem; margin-bottom:1rem;">Submit a Support Ticket</h2>
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label" for="id_subject">Subject</label>
+        <input type="text" id="id_subject" name="subject" class="form-control" required placeholder="e.g. Payment activation check">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="id_tx">Transaction Reference (Optional)</label>
+        <input type="text" id="id_tx" name="transaction_reference" class="form-control">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="id_message">Message</label>
+        <textarea id="id_message" name="message" rows="4" class="form-textarea" required></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary btn-pill btn-md">Submit Ticket</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:1.3rem; margin-bottom:1rem;">Your Support History</h2>
+    {% for t in tickets %}
+      <div style="border-bottom:1px solid var(--border); padding:0.9rem 0;">
+        <div style="display:flex; justify-content:space-between; gap:1rem;">
+          <strong>{{ t.subject }}</strong>
+          <span class="status-pill status-{{ t.status }}">{{ t.get_status_display }}</span>
+        </div>
+        <p style="margin:0.35rem 0; font-size:0.9rem; color:var(--text-muted);">{{ t.message }}</p>
+        {% if t.admin_reply %}
+          <div style="background:var(--bg-blush); padding:0.75rem 1rem; border-radius:0.85rem; margin-top:0.5rem; font-size:0.88rem;">
+            <strong>Customer Care Reply:</strong> {{ t.admin_reply }}
+          </div>
+        {% endif %}
+      </div>
+    {% empty %}
+      <p style="color:var(--text-muted); margin:0;">No support tickets submitted yet.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

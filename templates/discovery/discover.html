@@ -1,0 +1,85 @@
+{% extends "member_base.html" %}
+{% block title %}Discover Singles — {{ site_settings.site_name }}{% endblock %}
+
+{% block member_content %}
+<div style="margin-bottom:1.25rem;">
+  <span class="eyebrow" style="margin-bottom:0.2rem;">DISCOVER SINGLES</span>
+  <h1 style="font-size:1.9rem; margin:0;">Browse genuine members</h1>
+</div>
+
+<form method="get" class="card" style="margin-bottom:1.5rem;">
+  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:0.85rem; align-items:end;">
+    <div>
+      <label class="form-label" for="id_q">Keyword or City</label>
+      <input type="text" id="id_q" name="q" class="form-control" value="{{ filters.q }}" placeholder="Name, city, interests...">
+    </div>
+    <div>
+      <label class="form-label" for="id_country">Country</label>
+      <select id="id_country" name="country" class="form-select">
+        <option value="">All Countries</option>
+        {% for c in countries %}
+          <option value="{{ c }}" {% if filters.country == c %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="form-label" for="id_gender">Gender</label>
+      <select id="id_gender" name="gender" class="form-select">
+        <option value="">Everyone</option>
+        <option value="woman" {% if filters.gender == 'woman' %}selected{% endif %}>Women</option>
+        <option value="man" {% if filters.gender == 'man' %}selected{% endif %}>Men</option>
+      </select>
+    </div>
+    <div>
+      <label class="form-label" for="id_min_age">Min Age</label>
+      <input type="number" id="id_min_age" name="min_age" min="18" max="99" class="form-control" value="{{ filters.min_age }}" placeholder="18">
+    </div>
+    <div>
+      <label class="form-label" for="id_max_age">Max Age</label>
+      <input type="number" id="id_max_age" name="max_age" min="18" max="99" class="form-control" value="{{ filters.max_age }}" placeholder="60">
+    </div>
+    <div style="display:flex; gap:0.5rem;">
+      <button type="submit" class="btn btn-primary btn-pill btn-md" style="flex:1;">Search</button>
+      <a href="{% url 'discovery:discover' %}" class="btn btn-outline btn-pill btn-md">Reset</a>
+    </div>
+  </div>
+</form>
+
+{% if profiles %}
+  <div class="profile-grid">
+    {% for p in profiles %}
+    <article class="profile-card">
+      <div class="profile-card-media">
+        {% if p.primary_photo %}
+          <img src="{{ p.primary_photo.image.url }}" alt="{{ p.user.full_name }}" loading="lazy">
+        {% endif %}
+        <span class="profile-badge-overlay">
+          {% if p.is_online %}<span class="profile-online-dot"></span> Online{% elif p.is_verified %}Verified{% else %}Member{% endif %}
+        </span>
+      </div>
+      <div class="profile-card-body">
+        <h2 style="font-size:1.18rem; margin:0 0 0.2rem;">
+          {{ p.user.full_name }}{% if p.show_age and p.age %}, {{ p.age }}{% endif %}
+        </h2>
+        <p style="font-size:0.84rem; color:var(--primary); font-weight:600; margin:0 0 0.5rem;">
+          {{ p.get_gender_display }} &middot; {% if p.city %}{{ p.city }}, {% endif %}{{ p.country }}
+        </p>
+        <p style="font-size:0.88rem; color:var(--text-muted); margin:0 0 1rem; flex:1;">
+          {{ p.bio|default:"Genuine member on Global Hearts."|truncatewords:18 }}
+        </p>
+        <div style="display:flex; gap:0.5rem;">
+          <a href="{% url 'discovery:member_detail' p.pk %}" class="btn btn-outline btn-pill btn-sm" style="flex:1;">Profile</a>
+          <a href="{% url 'messaging:start' p.user.pk %}" class="btn btn-primary btn-pill btn-sm" style="flex:1;">Message</a>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card" style="text-align:center; padding:3rem;">
+    <h2 style="font-size:1.35rem;">No profiles matched your filter</h2>
+    <p style="color:var(--text-muted);">Try widening your age range or clearing the country filter.</p>
+    <a href="{% url 'discovery:discover' %}" class="btn btn-primary btn-pill btn-md">Show all singles</a>
+  </div>
+{% endif %}
+{% endblock %}

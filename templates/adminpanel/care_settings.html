@@ -1,0 +1,67 @@
+{% extends "adminpanel/admin_base.html" %}
+{% block title %}WhatsApp &amp; Telegram Settings — {{ site_settings.site_name }}{% endblock %}
+
+{% block admin_content %}
+<div style="margin-bottom:1.25rem;">
+  <span class="eyebrow" style="margin-bottom:0.2rem;">CUSTOMER CARE CHANNELS</span>
+  <h1 style="font-size:1.9rem; margin:0;">WhatsApp &amp; Telegram Settings</h1>
+  <p style="color:var(--text-muted); margin:0.35rem 0 0;">
+    Any changes saved here automatically update every WhatsApp and Telegram button, footer link, and support link across the entire website.
+  </p>
+</div>
+
+<div class="card" style="margin-bottom:1.5rem;">
+  <h2 style="font-size:1.2rem; margin-bottom:0.75rem;">Live Generated Links Preview</h2>
+  <div style="display:grid; gap:0.5rem; font-size:0.9rem;">
+    <div><strong>WhatsApp URL:</strong> {% if ws.whatsapp_url %}<a href="{{ ws.whatsapp_url }}" target="_blank" style="color:var(--primary); text-decoration:underline;">{{ ws.whatsapp_url }}</a>{% else %}<span style="color:var(--text-muted);">Disabled or phone not set</span>{% endif %}</div>
+    <div><strong>Telegram URL:</strong> {% if ws.telegram_url %}<a href="{{ ws.telegram_url }}" target="_blank" style="color:var(--primary); text-decoration:underline;">{{ ws.telegram_url }}</a>{% else %}<span style="color:var(--text-muted);">Disabled or username not set</span>{% endif %}</div>
+  </div>
+</div>
+
+<form method="post" class="card">
+  {% csrf_token %}
+  <h2 style="font-size:1.3rem; margin-bottom:1rem; color:var(--whatsapp);">Official WhatsApp Support</h2>
+  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:1rem;">
+    <div class="form-group">
+      <label class="form-label">Country Code (digits only, e.g. 254)</label>
+      <input type="text" name="whatsapp_country_code" class="form-control" value="{{ form.whatsapp_country_code.value|default:'' }}" placeholder="254">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Phone Number (without leading 0 or +)</label>
+      <input type="text" name="whatsapp_phone_number" class="form-control" value="{{ form.whatsapp_phone_number.value|default:'' }}" placeholder="712345678">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Display Name</label>
+      <input type="text" name="whatsapp_display_name" class="form-control" value="{{ form.whatsapp_display_name.value|default:'' }}">
+    </div>
+  </div>
+  <div class="form-group">
+    <label class="form-label">Pre-filled Welcome Message</label>
+    <textarea name="whatsapp_welcome_message" rows="2" class="form-textarea">{{ form.whatsapp_welcome_message.value|default:'' }}</textarea>
+  </div>
+  <div class="form-group" style="display:flex; gap:0.5rem; align-items:center;">
+    <input type="checkbox" name="whatsapp_enabled" id="id_whatsapp_enabled" {% if form.whatsapp_enabled.value %}checked{% endif %}>
+    <label for="id_whatsapp_enabled" style="font-weight:700;">Enable WhatsApp Customer Care across website</label>
+  </div>
+
+  <hr style="border:none; border-top:1px solid var(--border); margin:1.5rem 0;">
+
+  <h2 style="font-size:1.3rem; margin-bottom:1rem; color:var(--telegram);">Official Telegram Support</h2>
+  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:1rem;">
+    <div class="form-group">
+      <label class="form-label">Telegram Username (without @)</label>
+      <input type="text" name="telegram_username" class="form-control" value="{{ form.telegram_username.value|default:'' }}" placeholder="GlobalHeartsCare">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Display Name</label>
+      <input type="text" name="telegram_display_name" class="form-control" value="{{ form.telegram_display_name.value|default:'' }}">
+    </div>
+  </div>
+  <div class="form-group" style="display:flex; gap:0.5rem; align-items:center;">
+    <input type="checkbox" name="telegram_enabled" id="id_telegram_enabled" {% if form.telegram_enabled.value %}checked{% endif %}>
+    <label for="id_telegram_enabled" style="font-weight:700;">Enable Telegram Customer Care across website</label>
+  </div>
+
+  <button type="submit" class="btn btn-primary btn-pill btn-xl" style="margin-top:0.75rem;">Save Customer Care Settings</button>
+</form>
+{% endblock %}

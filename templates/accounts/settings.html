@@ -1,0 +1,48 @@
+{% extends "member_base.html" %}
+{% block title %}Account &amp; Privacy Settings — {{ site_settings.site_name }}{% endblock %}
+
+{% block member_content %}
+<div style="margin-bottom:1.25rem;">
+  <span class="eyebrow" style="margin-bottom:0.2rem;">ACCOUNT SETTINGS</span>
+  <h1 style="font-size:1.9rem; margin:0;">Privacy &amp; account details</h1>
+</div>
+
+<div class="card" style="max-width:640px;">
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-group">
+      <label class="form-label" for="id_full_name">Full Name</label>
+      <input type="text" name="full_name" id="id_full_name" class="form-control" value="{{ form.full_name.value|default:'' }}" required>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="id_email">Email Address</label>
+      <input type="email" name="email" id="id_email" class="form-control" value="{{ form.email.value|default:'' }}" required>
+      {% if form.email.errors %}<div class="form-error">{{ form.email.errors|join:", " }}</div>{% endif %}
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="id_allow_messages_from">Who Can Message You</label>
+      <select name="allow_messages_from" id="id_allow_messages_from" class="form-select">
+        {% for val, label in form.fields.allow_messages_from.choices %}
+          <option value="{{ val }}" {% if form.allow_messages_from.value == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group" style="display:flex; align-items:center; gap:0.6rem;">
+      <input type="checkbox" name="show_age" id="id_show_age" {% if form.show_age.value %}checked{% endif %} style="accent-color:var(--primary);">
+      <label for="id_show_age" style="font-weight:600; font-size:0.92rem;">Display my age on my public profile</label>
+    </div>
+
+    <div class="form-group" style="display:flex; align-items:center; gap:0.6rem;">
+      <input type="checkbox" name="show_online_status" id="id_show_online_status" {% if form.show_online_status.value %}checked{% endif %} style="accent-color:var(--primary);">
+      <label for="id_show_online_status" style="font-weight:600; font-size:0.92rem;">Show when I am online</label>
+    </div>
+
+    <div style="display:flex; flex-wrap:wrap; gap:0.75rem; margin-top:1.25rem;">
+      <button type="submit" class="btn btn-primary btn-pill btn-md">Save Settings</button>
+      <a href="{% url 'accounts:password_reset' %}" class="btn btn-outline btn-pill btn-md">Change Password</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

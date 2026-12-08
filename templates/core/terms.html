@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Terms &amp; Conditions — {{ site_settings.site_name }}{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container-narrow">
+    <span class="eyebrow">THE FINE PRINT</span>
+    <h1>Terms &amp; Conditions</h1>
+    <p style="color:var(--text-muted); margin:0;">Clear rules that keep {{ site_settings.site_name }} honest, respectful, and 18+ only.</p>
+  </div>
+</section>
+
+<section class="section-pad">
+  <div class="container-narrow" style="display:grid; gap:1.25rem;">
+    {% for sec in terms_sections %}
+      <article class="card">
+        <h2 style="font-size:1.3rem; margin-bottom:0.5rem; color:var(--primary);">{{ sec.title }}</h2>
+        <p style="margin:0; color:var(--text-dark); font-size:0.95rem;">{{ sec.body }}</p>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Create Free Profile — {{ site_settings.site_name }}{% endblock %}
+
+{% block footer %}{% endblock %}
+
+{% block content %}
+<div class="auth-split">
+  <div class="auth-photo-pane">
+    {% if site_settings.hero_image %}
+      <img src="{{ site_settings.hero_image.url }}" alt="Happy couple at sunset">
+    {% else %}
+      <img src="{% static 'assets/images/hero-couple.jpg' %}" alt="Happy couple at sunset">
+    {% endif %}
+    <div class="auth-photo-caption">
+      <span class="eyebrow eyebrow-light">GENUINE SINGLES WORLDWIDE</span>
+      <h2 style="font-size:2rem; color:#FFFFFF; margin:0 0 0.4rem;">Real people. Real conversations.</h2>
+      <p style="margin:0; color:var(--deep-muted);">Free to join and browse &middot; Strictly 18+ only</p>
+    </div>
+  </div>
+
+  <div class="auth-form-pane">
+    <div class="auth-card">
+      <span class="eyebrow">FREE REGISTRATION</span>
+      <h1 style="font-size:1.85rem; margin-bottom:0.35rem;">Create your free profile</h1>
+      <p style="color:var(--text-muted); font-size:0.9rem; margin:0 0 1.4rem;">
+        Join genuine singles across Kenya, Africa, and around the world.
+      </p>
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+      {% endif %}
+
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+
+        <div class="form-group">
+          <label class="form-label" for="id_full_name">Full Name</label>
+          <input type="text" name="full_name" id="id_full_name" class="form-control" value="{{ form.full_name.value|default:'' }}" required placeholder="e.g. Amina Wanjiku">
+          {% if form.full_name.errors %}<div class="form-error">{{ form.full_name.errors|join:", " }}</div>{% endif %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_email">Email Address</label>
+          <input type="email" name="email" id="id_email" class="form-control" value="{{ form.email.value|default:'' }}" required placeholder="you@example.com">
+          {% if form.email.errors %}<div class="form-error">{{ form.email.errors|join:", " }}</div>{% endif %}
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.85rem;">
+          <div class="form-group">
+            <label class="form-label" for="id_password">Password</label>
+            <input type="password" name="password" id="id_password" class="form-control" required placeholder="8+ characters">
+            {% if form.password.errors %}<div class="form-error">{{ form.password.errors|join:", " }}</div>{% endif %}
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="id_confirm_password">Confirm Password</label>
+            <input type="password" name="confirm_password" id="id_confirm_password" class="form-control" required placeholder="Repeat password">
+            {% if form.confirm_password.errors %}<div class="form-error">{{ form.confirm_password.errors|join:", " }}</div>{% endif %}
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.85rem;">
+          <div class="form-group">
+            <label class="form-label" for="id_date_of_birth">Date of Birth (18+)</label>
+            <input type="date" name="date_of_birth" id="id_date_of_birth" class="form-control" value="{{ form.date_of_birth.value|default:'' }}" required>
+            {% if form.date_of_birth.errors %}<div class="form-error">{{ form.date_of_birth.errors|join:", " }}</div>{% endif %}
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="id_gender">Gender</label>
+            <select name="gender" id="id_gender" class="form-select" required>
+              {% for val, label in form.fields.gender.choices %}
+                <option value="{{ val }}" {% if form.gender.value == val %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+            {% if form.gender.errors %}<div class="form-error">{{ form.gender.errors|join:", " }}</div>{% endif %}
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.85rem;">
+          <div class="form-group">
+            <label class="form-label" for="id_country">Country</label>
+            <select name="country" id="id_country" class="form-select" required>
+              {% for val, label in form.fields.country.choices %}
+                <option value="{{ val }}" {% if form.country.value == val or not form.country.value and val == 'Kenya' %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+            {% if form.country.errors %}<div class="form-error">{{ form.country.errors|join:", " }}</div>{% endif %}
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="id_city">City / Town</label>
+            <input type="text" name="city" id="id_city" class="form-control" value="{{ form.city.value|default:'' }}" placeholder="e.g. Nairobi">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_profile_photo">Profile Photo (Clear face photo)</label>
+          <input type="file" name="profile_photo" id="id_profile_photo" class="form-control" accept="image/*" required>
+          {% if form.profile_photo.errors %}<div class="form-error">{{ form.profile_photo.errors|join:", " }}</div>{% endif %}
+        </div>
+
+        <div class="form-group" style="display:flex; gap:0.55rem; align-items:flex-start;">
+          <input type="checkbox" name="confirmed_18_plus" id="id_confirmed_18_plus" {% if form.confirmed_18_plus.value %}checked{% endif %} required style="margin-top:4px; accent-color:var(--primary);">
+          <label for="id_confirmed_18_plus" style="font-size:0.86rem;">I confirm that I am <strong>18 years of age or older</strong>.</label>
+        </div>
+        {% if form.confirmed_18_plus.errors %}<div class="form-error">{{ form.confirmed_18_plus.errors|join:", " }}</div>{% endif %}
+
+        <div class="form-group" style="display:flex; gap:0.55rem; align-items:flex-start;">
+          <input type="checkbox" name="agreed_to_terms" id="id_agreed_to_terms" {% if form.agreed_to_terms.value %}checked{% endif %} required style="margin-top:4px; accent-color:var(--primary);">
+          <label for="id_agreed_to_terms" style="font-size:0.86rem;">
+            I agree to the <a href="{% url 'core:terms' %}" target="_blank" style="color:var(--primary); font-weight:600; text-decoration:underline;">Terms &amp; Conditions</a> and <a href="{% url 'core:safety' %}" target="_blank" style="color:var(--primary); font-weight:600; text-decoration:underline;">Safety Guidelines</a>.
+          </label>
+        </div>
+        {% if form.agreed_to_terms.errors %}<div class="form-error">{{ form.agreed_to_terms.errors|join:", " }}</div>{% endif %}
+
+        <button type="submit" class="btn btn-primary btn-pill btn-xl" style="width:100%; margin-top:0.5rem;">Create Free Profile</button>
+      </form>
+
+      <p style="text-align:center; font-size:0.9rem; color:var(--text-muted); margin:1.25rem 0 0;">
+        Already have an account? <a href="{% url 'accounts:login' %}" style="color:var(--primary); font-weight:700;">Sign in</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

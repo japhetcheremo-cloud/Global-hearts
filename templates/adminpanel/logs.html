@@ -1,0 +1,28 @@
+{% extends "adminpanel/admin_base.html" %}
+{% block title %}Admin Activity Logs — {{ site_settings.site_name }}{% endblock %}
+
+{% block admin_content %}
+<div style="margin-bottom:1.25rem;">
+  <span class="eyebrow" style="margin-bottom:0.2rem;">AUDIT TRAIL</span>
+  <h1 style="font-size:1.9rem; margin:0;">Admin Activity Logs</h1>
+</div>
+
+<div class="table-responsive">
+  <table class="data-table">
+    <thead><tr><th>Time</th><th>Administrator</th><th>Action</th><th>Target</th><th>Details</th></tr></thead>
+    <tbody>
+      {% for log in logs %}
+        <tr>
+          <td>{{ log.created_at|date:"M d, Y H:i" }}</td>
+          <td>{{ log.admin_user.full_name|default:"System" }}</td>
+          <td><strong>{{ log.action }}</strong></td>
+          <td>{{ log.target_type }} {{ log.target_id }}</td>
+          <td>{{ log.details|default:"—" }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" style="text-align:center; color:var(--text-muted);">No activity logs yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

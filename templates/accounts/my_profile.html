@@ -1,0 +1,122 @@
+{% extends "member_base.html" %}
+{% block title %}My Profile &amp; Photos — {{ site_settings.site_name }}{% endblock %}
+
+{% block member_content %}
+<div style="margin-bottom:1.25rem;">
+  <span class="eyebrow" style="margin-bottom:0.2rem;">MY PROFILE</span>
+  <h1 style="font-size:1.9rem; margin:0;">Edit profile &amp; manage photos</h1>
+</div>
+
+<div style="display:grid; gap:1.5rem;">
+  <!-- Photo Gallery Manager -->
+  <div class="card">
+    <h2 style="font-size:1.3rem; margin-bottom:1rem;">My Photos ({{ photos.count }})</h2>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); gap:1rem; margin-bottom:1.5rem;">
+      {% for ph in photos %}
+      <div style="border:1px solid var(--border); border-radius:1rem; overflow:hidden; background:#FFF9FB;">
+        <img src="{{ ph.image.url }}" alt="{{ ph.caption|default:'Profile photo' }}" style="width:100%; aspect-ratio:4/5; object-fit:cover;">
+        <div style="padding:0.65rem; display:grid; gap:0.4rem;">
+          {% if ph.is_primary %}
+            <span class="status-pill status-active" style="justify-content:center;">Primary Photo</span>
+          {% else %}
+            <form method="post" action="{% url 'accounts:set_primary_photo' ph.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-outline btn-pill btn-sm" style="width:100%;">Set Primary</button>
+            </form>
+          {% endif %}
+          <form method="post" action="{% url 'accounts:delete_photo' ph.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-ghost btn-pill btn-sm" style="width:100%; color:var(--danger);">Remove</button>
+          </form>
+        </div>
+      </div>
+      {% empty %}
+        <p style="color:var(--text-muted); margin:0;">No photos uploaded yet. Upload a clear profile photo below.</p>
+      {% endfor %}
+    </div>
+
+    <form method="post" action="{% url 'accounts:upload_photo' %}" enctype="multipart/form-data" style="border-top:1px solid var(--border); padding-top:1.1rem;">
+      {% csrf_token %}
+      <h3 style="font-size:1.05rem; margin-bottom:0.65rem;">Upload a new photo</h3>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:0.85rem; align-items:end;">
+        <div>
+          <label class="form-label" for="id_image">Photo File</label>
+          <input type="file" name="image" id="id_image" class="form-control" accept="image/*" required>
+        </div>
+        <div>
+          <label class="form-label" for="id_caption">Caption (Optional)</label>
+          <input type="text" name="caption" id="id_caption" class="form-control" placeholder="e.g. Weekend in Naivasha">
+        </div>
+        <div style="display:flex; align-items:center; gap:0.5rem;">
+          <input type="checkbox" name="is_primary" id="id_is_primary" style="accent-color:var(--primary);">
+          <label for="id_is_primary" style="font-size:0.88rem; font-weight:600;">Make primary photo</label>
+        </div>
+        <button type="submit" class="btn btn-primary btn-pill btn-md">Upload Photo</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Profile Details Form -->
+  <div class="card">
+    <h2 style="font-size:1.3rem; margin-bottom:1rem;">Profile Details</h2>
+    <form method="post">
+      {% csrf_token %}
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:1rem;">
+        <div class="form-group">
+          <label class="form-label" for="id_full_name">Full Name</label>
+          <input type="text" name="full_name" id="id_full_name" class="form-control" value="{{ form.full_name.value|default:'' }}" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="id_gender">Gender</label>
+          <select name="gender" id="id_gender" class="form-select">
+            {% for val, label in form.fields.gender.choices %}
+              <option value="{{ val }}" {% if form.gender.value == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="id_interested_in">Interested In</label>
+          <select name="interested_in" id="id_interested_in" class="form-select">
+            {% for val, label in form.fields.interested_in.choices %}
+              <option value="{{ val }}" {% if form.interested_in.value == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="id_looking_for">Looking For</label>
+          <select name="looking_for" id="id_looking_for" class="form-select">
+            {% for val, label in form.fields.looking_for.choices %}
+              <option value="{{ val }}" {% if form.looking_for.value == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="id_country">Country</label>
+          <select name="country" id="id_country" class="form-select">
+            {% for val, label in form.fields.country.choices %}
+              <option value="{{ val }}" {% if form.country.value == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="id_city">City / Town</label>
+          <input type="text" name="city" id="id_city" class="form-control" value="{{ form.city.value|default:'' }}">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="id_interests">Interests (comma-separated)</label>
+        <input type="text" name="interests" id="id_interests" class="form-control" value="{{ form.interests.value|default:'' }}">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="id_bio">About Me (Biography)</label>
+        <textarea name="bio" id="id_bio" rows="4" class="form-textarea">{{ form.bio.value|default:'' }}</textarea>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-pill btn-xl">Save Profile Changes</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

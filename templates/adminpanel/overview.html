@@ -1,0 +1,80 @@
+{% extends "adminpanel/admin_base.html" %}
+{% block title %}Admin Overview — {{ site_settings.site_name }}{% endblock %}
+
+{% block admin_content %}
+<div style="margin-bottom:1.25rem;">
+  <span class="eyebrow" style="margin-bottom:0.2rem;">ADMINISTRATOR DASHBOARD</span>
+  <h1 style="font-size:1.9rem; margin:0;">Platform Overview</h1>
+</div>
+
+<div class="stat-grid">
+  <div class="card">
+    <div style="font-size:0.78rem; text-transform:uppercase; color:var(--text-muted); font-weight:700;">Total Members</div>
+    <div style="font-size:1.85rem; font-weight:700; margin-top:0.2rem;">{{ stats.total_members }}</div>
+  </div>
+  <div class="card">
+    <div style="font-size:0.78rem; text-transform:uppercase; color:var(--text-muted); font-weight:700;">Active Memberships</div>
+    <div style="font-size:1.85rem; font-weight:700; color:var(--success); margin-top:0.2rem;">{{ stats.active_memberships }}</div>
+  </div>
+  <div class="card">
+    <div style="font-size:0.78rem; text-transform:uppercase; color:var(--text-muted); font-weight:700;">Pending Payments</div>
+    <div style="font-size:1.85rem; font-weight:700; color:var(--primary); margin-top:0.2rem;">{{ stats.pending_payments }}</div>
+  </div>
+  <div class="card">
+    <div style="font-size:0.78rem; text-transform:uppercase; color:var(--text-muted); font-weight:700;">Open Reports</div>
+    <div style="font-size:1.85rem; font-weight:700; color:var(--danger); margin-top:0.2rem;">{{ stats.open_reports }}</div>
+  </div>
+  <div class="card">
+    <div style="font-size:0.78rem; text-transform:uppercase; color:var(--text-muted); font-weight:700;">Support Tickets</div>
+    <div style="font-size:1.85rem; font-weight:700; margin-top:0.2rem;">{{ stats.open_tickets }}</div>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:1.5rem;">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+    <h2 style="font-size:1.3rem; margin:0;">Pending Payments Queue</h2>
+    <a href="{% url 'adminpanel:payments' %}" style="color:var(--primary); font-weight:700; font-size:0.88rem;">Manage all &rarr;</a>
+  </div>
+  {% if pending_payments %}
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead><tr><th>Member</th><th>Reference</th><th>Amount</th><th>Submitted</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for pay in pending_payments %}
+            <tr>
+              <td>{{ pay.user.full_name }}<br><small style="color:var(--text-muted);">{{ pay.user.email }}</small></td>
+              <td><strong>{{ pay.transaction_reference }}</strong></td>
+              <td>{{ pay.currency }} {{ pay.amount }}</td>
+              <td>{{ pay.created_at|date:"M d, H:i" }}</td>
+              <td>
+                <form method="post" action="{% url 'adminpanel:approve_payment' pay.pk %}" style="display:inline;">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-primary btn-pill btn-sm">Approve</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p style="margin:0; color:var(--text-muted);">No payments awaiting verification right now.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+    <h2 style="font-size:1.3rem; margin:0;">Recent Admin Activity</h2>
+    <a href="{% url 'adminpanel:logs' %}" style="color:var(--primary); font-weight:700; font-size:0.88rem;">Full log &rarr;</a>
+  </div>
+  {% for log in recent_logs %}
+    <div style="padding:0.6rem 0; border-bottom:1px solid var(--border); font-size:0.88rem;">
+      <strong>{{ log.admin_user.full_name|default:"System" }}</strong> &mdash; {{ log.action }}
+      {% if log.details %}<span style="color:var(--text-muted);">({{ log.details }})</span>{% endif %}
+      <span style="float:right; color:var(--text-muted); font-size:0.78rem;">{{ log.created_at|date:"M d, H:i" }}</span>
+    </div>
+  {% empty %}
+    <p style="margin:0; color:var(--text-muted);">No admin activity recorded yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

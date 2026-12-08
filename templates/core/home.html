@@ -1,0 +1,272 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<!-- Section 1: Romantic Hero Section -->
+<section class="hero-section">
+  <div class="hero-grid">
+    <div class="hero-photo-col">
+      <div class="hero-photo-wrap">
+        {% if site_settings.hero_image %}
+          <img src="{{ site_settings.hero_image.url }}" alt="Happy couple laughing together at sunset">
+        {% else %}
+          <img src="{% static 'assets/images/hero-couple.jpg' %}" alt="Happy couple laughing together at sunset">
+        {% endif %}
+        <div class="hero-photo-gradient"></div>
+      </div>
+    </div>
+
+    <div class="hero-content-col">
+      <span class="hero-pill">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+        </svg>
+        {{ site_settings.hero_badge_text }}
+      </span>
+
+      <h1 class="hero-title">
+        {{ site_settings.hero_heading }} <em>{{ site_settings.hero_heading_emphasis }}</em>
+      </h1>
+
+      <p class="hero-desc">
+        {{ site_settings.hero_description }}
+      </p>
+
+      <div class="hero-cta-row">
+        {% if user.is_authenticated %}
+          <a href="{% url 'discovery:discover' %}" class="btn btn-rose-glow btn-pill btn-xl">Discover singles &rarr;</a>
+          <a href="{% url 'discovery:dashboard' %}" class="btn btn-outline-dark btn-pill btn-xl">Open dashboard</a>
+        {% else %}
+          <a href="{% url 'accounts:register' %}" class="btn btn-rose-glow btn-pill btn-xl">Create Free Profile &rarr;</a>
+          <a href="{% url 'accounts:login' %}" class="btn btn-outline-dark btn-pill btn-xl">I Have an Account</a>
+        {% endif %}
+      </div>
+
+      <p class="hero-note">18+ only &middot; Free to join and browse &middot; {{ site_settings.site_name }}</p>
+    </div>
+  </div>
+</section>
+
+<!-- Section 2: How It Works -->
+<section class="section-pad">
+  <div class="container">
+    <span class="eyebrow">{{ site_settings.how_it_works_eyebrow }}</span>
+    <h2 style="font-size:clamp(1.85rem, 3.2vw, 2.35rem); max-width:560px; margin-bottom:0;">
+      {{ site_settings.how_it_works_heading }}
+    </h2>
+
+    <div class="step-grid">
+      <div class="card">
+        <div class="step-card-top">
+          <span class="icon-box">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+            </svg>
+          </span>
+          <span class="step-numeral">01</span>
+        </div>
+        <h3 style="font-size:1.2rem; margin-bottom:0.45rem;">{{ site_settings.step_1_title }}</h3>
+        <p style="margin:0; color:var(--text-muted); font-size:0.94rem;">{{ site_settings.step_1_description }}</p>
+      </div>
+
+      <div class="card">
+        <div class="step-card-top">
+          <span class="icon-box">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+            </svg>
+          </span>
+          <span class="step-numeral">02</span>
+        </div>
+        <h3 style="font-size:1.2rem; margin-bottom:0.45rem;">{{ site_settings.step_2_title }}</h3>
+        <p style="margin:0; color:var(--text-muted); font-size:0.94rem;">{{ site_settings.step_2_description }}</p>
+      </div>
+
+      <div class="card">
+        <div class="step-card-top">
+          <span class="icon-box">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            </svg>
+          </span>
+          <span class="step-numeral">03</span>
+        </div>
+        <h3 style="font-size:1.2rem; margin-bottom:0.45rem;">{{ site_settings.step_3_title }}</h3>
+        <p style="margin:0; color:var(--text-muted); font-size:0.94rem;">{{ site_settings.step_3_description }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Section 2B: Genuine Singles Discovery Preview -->
+{% if featured_profiles %}
+<section class="section-pad" style="padding-top:0;">
+  <div class="container">
+    <div style="display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:1rem; margin-bottom:1.75rem;">
+      <div>
+        <span class="eyebrow">DISCOVER SINGLES</span>
+        <h2 style="font-size:clamp(1.7rem, 3vw, 2.2rem); margin:0;">Meet genuine people across Kenya, Africa &amp; worldwide</h2>
+      </div>
+      <a href="{% if user.is_authenticated %}{% url 'discovery:discover' %}{% else %}{% url 'accounts:register' %}{% endif %}" class="btn btn-outline btn-pill btn-md">Browse all profiles &rarr;</a>
+    </div>
+
+    <div class="profile-grid">
+      {% for p in featured_profiles %}
+      <article class="profile-card">
+        <div class="profile-card-media">
+          {% if p.primary_photo %}
+            <img src="{{ p.primary_photo.image.url }}" alt="{{ p.user.full_name }}" loading="lazy">
+          {% endif %}
+          <span class="profile-badge-overlay">
+            {% if p.is_verified %}Verified{% else %}Member{% endif %} &middot; {{ p.country }}
+          </span>
+        </div>
+        <div class="profile-card-body">
+          <h3 style="font-size:1.15rem; margin-bottom:0.2rem;">
+            {{ p.user.full_name }}{% if p.show_age and p.age %}, {{ p.age }}{% endif %}
+          </h3>
+          <p style="font-size:0.84rem; color:var(--primary); font-weight:600; margin:0 0 0.55rem;">
+            {% if p.city %}{{ p.city }}, {% endif %}{{ p.country }} &middot; {{ p.get_gender_display }}
+          </p>
+          <p style="font-size:0.88rem; color:var(--text-muted); margin:0 0 1rem; flex:1;">
+            {{ p.bio|truncatewords:16 }}
+          </p>
+          <a href="{% if user.is_authenticated %}{% url 'discovery:member_detail' p.pk %}{% else %}{% url 'accounts:register' %}{% endif %}" class="btn btn-outline btn-pill btn-sm" style="width:100%;">
+            View profile
+          </a>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- Section 3: Our Promise -->
+<section class="section-pad section-band-blush">
+  <div class="container">
+    <div class="promise-grid">
+      <div>
+        <span class="eyebrow">{{ site_settings.promise_eyebrow }}</span>
+        <h2 style="font-size:clamp(1.85rem, 3.2vw, 2.35rem); margin-bottom:0.9rem;">
+          {{ site_settings.promise_heading }}
+        </h2>
+        <p style="color:var(--text-muted); margin:0 0 1.4rem;">
+          {{ site_settings.promise_description }}
+        </p>
+        <img src="{% static 'assets/images/couple-cafe.jpg' %}" alt="Happy couple enjoying coffee together" style="width:100%; border-radius:1.5rem; box-shadow:var(--shadow-soft); aspect-ratio:4/3; object-fit:cover;" loading="lazy">
+      </div>
+
+      <div class="promise-list">
+        <div class="promise-item">
+          <span class="icon-circle-warm">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>
+            </svg>
+          </span>
+          <div>
+            <h3 style="font-size:1.12rem; margin-bottom:0.25rem;">{{ site_settings.promise_1_title }}</h3>
+            <p style="margin:0; font-size:0.92rem; color:var(--text-muted);">{{ site_settings.promise_1_description }}</p>
+          </div>
+        </div>
+
+        <div class="promise-item">
+          <span class="icon-circle-warm">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+            </svg>
+          </span>
+          <div>
+            <h3 style="font-size:1.12rem; margin-bottom:0.25rem;">{{ site_settings.promise_2_title }}</h3>
+            <p style="margin:0; font-size:0.92rem; color:var(--text-muted);">{{ site_settings.promise_2_description }}</p>
+          </div>
+        </div>
+
+        <div class="promise-item">
+          <span class="icon-circle-warm">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
+            </svg>
+          </span>
+          <div>
+            <h3 style="font-size:1.12rem; margin-bottom:0.25rem;">{{ site_settings.promise_3_title }}</h3>
+            <p style="margin:0; font-size:0.92rem; color:var(--text-muted);">{{ site_settings.promise_3_description }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Section 4: Membership Pricing & Customer Care Split Card -->
+<section class="section-pad">
+  <div class="container">
+    <div class="membership-split">
+      <div class="membership-pane">
+        <span class="eyebrow eyebrow-light">{{ site_settings.membership_eyebrow }}</span>
+        <h2 style="font-size:2.4rem; color:#FFFFFF; margin-bottom:0.85rem;">
+          {% if kenya_pricing %}{{ kenya_pricing.formatted_price }}{% else %}KSh 1,000{% endif %}
+          <span style="font-family:var(--font-sans); font-size:1.05rem; font-weight:500; color:var(--deep-muted);">
+            / {% if kenya_pricing %}{{ kenya_pricing.duration_days }}{% else %}30{% endif %} days
+          </span>
+        </h2>
+        <p style="color:var(--deep-muted); margin:0 0 1.4rem; font-size:0.95rem;">
+          {{ site_settings.membership_summary }}
+        </p>
+
+        <ul style="list-style:none; padding:0; margin:0 0 1.75rem; display:grid; gap:0.55rem; font-size:0.92rem; color:var(--deep-foreground);">
+          <li>&bull; Kenya: M-Pesa Buy Goods (Till)</li>
+          <li>&bull; International: Local equivalent + WhatsApp guidance</li>
+          <li>&bull; Activated promptly once payment is verified</li>
+        </ul>
+
+        <a href="{% url 'core:pricing' %}" class="btn btn-rose-glow btn-pill btn-xl">See price in your country</a>
+      </div>
+
+      <div class="membership-care-pane">
+        <h3 style="font-size:1.75rem; color:#FFFFFF; margin-bottom:0.25rem;">{{ site_settings.customer_care_heading }}</h3>
+        <p style="color:var(--deep-muted); font-size:0.95rem; margin:0 0 0.5rem;">
+          {{ site_settings.customer_care_description }}
+        </p>
+
+        {% if whatsapp_url %}
+          <a href="{{ whatsapp_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-pill btn-xl" style="width:100%;">
+            {{ site_settings.whatsapp_display_name }}
+          </a>
+        {% endif %}
+
+        {% if telegram_url %}
+          <a href="{{ telegram_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-telegram btn-pill btn-xl" style="width:100%;">
+            {{ site_settings.telegram_display_name }}
+          </a>
+        {% endif %}
+
+        {% if not whatsapp_url and not telegram_url %}
+          <a href="{% url 'core:contact' %}" class="btn btn-outline-dark btn-pill btn-xl" style="width:100%;">
+            Contact Customer Care
+          </a>
+        {% endif %}
+
+        <p style="font-size:0.8rem; color:var(--deep-muted); margin:0.4rem 0 0;">
+          We never ask you to send money to another member.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Section 5: Final Registration Call-to-Action -->
+<section class="section-pad" style="padding-top:1.5rem; padding-bottom:5.5rem; text-align:center;">
+  <div class="container-narrow">
+    <h2 style="font-size:clamp(2rem, 4.2vw, 3.1rem); margin-bottom:0.85rem;">
+      {{ site_settings.final_cta_heading }} <em style="font-style:italic; color:var(--primary);">{{ site_settings.final_cta_emphasis }}</em>
+    </h2>
+    <p style="color:var(--text-muted); font-size:1.05rem; margin:0 0 1.75rem;">
+      {{ site_settings.final_cta_subheading }}
+    </p>
+    <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-pill btn-xl">
+      Join {{ site_settings.site_name }} &rarr;
+    </a>
+  </div>
+</section>
+{% endblock %}

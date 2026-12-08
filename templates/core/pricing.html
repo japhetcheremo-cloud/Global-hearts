@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Membership &amp; Pricing — {{ site_settings.site_name }}{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <span class="eyebrow">MEMBERSHIP</span>
+    <h1>One simple price, in your currency</h1>
+    <p style="color:var(--text-muted); max-width:580px; margin:0;">
+      Registration and browsing are completely free. Paid membership unlocks unlimited private messaging for {{ default_country.duration_days|default:"30" }} days.
+    </p>
+  </div>
+</section>
+
+<section class="section-pad">
+  <div class="container" style="max-width:960px;">
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:1.5rem; align-items:start;">
+      <!-- Dark Country Pricing Calculator Card -->
+      <div style="background:var(--deep); color:var(--deep-foreground); border-radius:1.75rem; padding:2rem; box-shadow:var(--shadow-lift);">
+        <label for="country-pricing-select" class="eyebrow eyebrow-light" style="display:block; margin-bottom:0.5rem;">YOUR COUNTRY</label>
+        <select id="country-pricing-select" class="form-select" style="margin-bottom:1.5rem;">
+          {% for c in countries %}
+            <option value="{{ c.pk }}"
+              data-formatted="{{ c.formatted_price }}"
+              data-duration="{{ c.duration_days }}"
+              data-instructions="{{ c.payment_instructions }}"
+              data-kenya="{{ c.is_kenya|yesno:'true,false' }}"
+              {% if default_country and c.pk == default_country.pk %}selected{% endif %}>
+              {{ c.country_name }} ({{ c.currency_code }})
+            </option>
+          {% endfor %}
+        </select>
+
+        <div id="country-price-display" class="font-display" style="font-size:2.6rem; font-weight:700; color:#FFFFFF; line-height:1.1;">
+          {{ default_country.formatted_price|default:"KSh 1,000" }}
+        </div>
+        <div id="country-duration-display" style="color:var(--rose-highlight); font-weight:600; margin-top:0.35rem; margin-bottom:1.25rem;">
+          for {{ default_country.duration_days|default:"30" }} days
+        </div>
+
+        <p id="country-instructions-display" style="font-size:0.9rem; color:var(--deep-muted); margin:0 0 1.25rem;">
+          {{ default_country.payment_instructions }}
+        </p>
+
+        <div id="kenya-till-box" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.16); border-radius:1rem; padding:1rem; margin-bottom:1.25rem;">
+          <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.15em; color:var(--rose-highlight); font-weight:700;">M-Pesa Buy Goods (Till)</div>
+          <div style="font-size:1.35rem; font-weight:700; color:#FFFFFF; margin-top:0.2rem;">
+            Till Number: {{ mpesa.till_number|default:"Configured in Admin" }}
+          </div>
+          <div style="font-size:0.84rem; color:var(--deep-muted); margin-top:0.2rem;">Account Name: {{ mpesa.account_name|default:site_settings.site_name }}</div>
+        </div>
+
+        <div id="intl-support-box" style="display:none; margin-bottom:1.25rem;">
+          {% if whatsapp_url %}
+            <a href="{{ whatsapp_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-pill btn-md" style="width:100%;">
+              Ask Customer Care on WhatsApp
+            </a>
+          {% endif %}
+        </div>
+
+        <a href="{% if user.is_authenticated %}{% url 'billing:membership' %}{% else %}{% url 'accounts:register' %}{% endif %}" class="btn btn-rose-glow btn-pill btn-xl" style="width:100%;">
+          Become a member &rarr;
+        </a>
+      </div>
+
+      <!-- Light Features & How Activation Works Card -->
+      <div class="card" style="padding:2rem;">
+        <h2 style="font-size:1.5rem; margin-bottom:1rem;">What's included</h2>
+        <ul style="list-style:none; padding:0; margin:0 0 1.75rem; display:grid; gap:0.7rem;">
+          {% if plan %}
+            {% for feat in plan.features_list %}
+              <li style="display:flex; gap:0.6rem; align-items:flex-start; font-size:0.95rem;">
+                <span style="color:var(--primary); font-weight:700;">&#10003;</span>
+                <span>{{ feat }}</span>
+              </li>
+            {% endfor %}
+          {% endif %}
+        </ul>
+
+        <h3 style="font-size:1.25rem; margin-bottom:0.75rem;">How activation works</h3>
+        <ol style="padding-left:1.2rem; margin:0 0 1.25rem; display:grid; gap:0.55rem; color:var(--text-muted); font-size:0.93rem;">
+          <li>Create your free account and browse profiles across Kenya, Africa, and worldwide.</li>
+          <li>When ready to chat, visit <strong>Membership</strong> in your dashboard and pay using M-Pesa Till or your local option.</li>
+          <li>Submit your unique transaction reference code.</li>
+          <li>Our administrator verifies your payment and activates unlimited messaging for 30 days.</li>
+        </ol>
+
+        <p style="font-size:0.85rem; color:var(--text-muted); margin:0;">
+          See our <a href="{% url 'core:terms' %}" style="color:var(--primary); font-weight:600; text-decoration:underline;">Terms &amp; Refund Policy</a>.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

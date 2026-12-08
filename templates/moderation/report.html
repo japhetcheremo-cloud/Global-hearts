@@ -1,0 +1,43 @@
+{% extends "member_base.html" %}
+{% block title %}Report a Member — {{ site_settings.site_name }}{% endblock %}
+
+{% block member_content %}
+<div style="margin-bottom:1.25rem;">
+  <span class="eyebrow" style="margin-bottom:0.2rem;">SAFETY REPORT</span>
+  <h1 style="font-size:1.9rem; margin:0;">Report {{ target_user.full_name }}</h1>
+</div>
+
+<div class="card" style="max-width:640px;">
+  {% if reported_message %}
+    <div class="alert alert-info">
+      <strong>Reporting specific message:</strong> "{{ reported_message.body }}"
+    </div>
+  {% endif %}
+
+  <form method="post">
+    {% csrf_token %}
+    {% if reported_message %}<input type="hidden" name="message_id" value="{{ reported_message.pk }}">{% endif %}
+
+    <div class="form-group">
+      <label class="form-label" for="id_category">Reason for Report</label>
+      <select id="id_category" name="category" class="form-select" required>
+        {% for val, label in categories %}
+          <option value="{{ val }}">{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="id_description">Details</label>
+      <textarea id="id_description" name="description" rows="4" class="form-textarea" required placeholder="Please tell our moderation team what happened..."></textarea>
+    </div>
+
+    <div class="form-group" style="display:flex; align-items:center; gap:0.55rem;">
+      <input type="checkbox" name="also_block" id="id_also_block" checked style="accent-color:var(--primary);">
+      <label for="id_also_block" style="font-size:0.9rem; font-weight:600;">Also block {{ target_user.full_name }} immediately</label>
+    </div>
+
+    <button type="submit" class="btn btn-danger btn-pill btn-xl">Submit Safety Report</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,104 @@
+{% extends "adminpanel/admin_base.html" %}
+{% block title %}Country Pricing &amp; Payment Settings — {{ site_settings.site_name }}{% endblock %}
+
+{% block admin_content %}
+<div style="margin-bottom:1.25rem;">
+  <span class="eyebrow" style="margin-bottom:0.2rem;">PAYMENT &amp; PRICING SETTINGS</span>
+  <h1 style="font-size:1.9rem; margin:0;">Payment Methods &amp; Country Pricing</h1>
+</div>
+
+<!-- Payment Methods (M-Pesa Till Number & International) -->
+<div style="display:grid; gap:1.25rem; margin-bottom:2rem;">
+  {% for method in methods %}
+  <div class="card">
+    <h2 style="font-size:1.25rem; margin-bottom:0.85rem;">{{ method.name }} ({{ method.get_country_scope_display }})</h2>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="form_type" value="update_method">
+      <input type="hidden" name="method_id" value="{{ method.pk }}">
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:0.85rem;">
+        <div class="form-group">
+          <label class="form-label">Display Name</label>
+          <input type="text" name="name" class="form-control" value="{{ method.name }}" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Buy Goods Till Number (Kenya M-Pesa)</label>
+          <input type="text" name="till_number" class="form-control" value="{{ method.till_number }}" placeholder="e.g. 5432100">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Account / Business Name</label>
+          <input type="text" name="account_name" class="form-control" value="{{ method.account_name }}">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Payment Instructions</label>
+        <textarea name="instructions" rows="3" class="form-textarea" required>{{ method.instructions }}</textarea>
+      </div>
+      <div class="form-group" style="display:flex; gap:0.5rem; align-items:center;">
+        <input type="checkbox" name="is_active" id="method_active_{{ method.pk }}" {% if method.is_active %}checked{% endif %}>
+        <label for="method_active_{{ method.pk }}" style="font-weight:600;">Active</label>
+      </div>
+      <button type="submit" class="btn btn-primary btn-pill btn-md">Save {{ method.name }}</button>
+    </form>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Country Pricing Table (Inline Editable) -->
+<div class="card" style="margin-bottom:1.5rem;">
+  <h2 style="font-size:1.3rem; margin-bottom:1rem;">Country Pricing (Editable without code)</h2>
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr><th>Country</th><th>Currency &amp; Symbol</th><th>Amount</th><th>Days</th><th>Instructions</th><th>Save</th></tr>
+      </thead>
+      <tbody>
+        {% for cp in countries %}
+        <tr>
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="form_type" value="update_country">
+            <input type="hidden" name="country_id" value="{{ cp.pk }}">
+            <input type="hidden" name="country_name" value="{{ cp.country_name }}">
+            <input type="hidden" name="country_code" value="{{ cp.country_code }}">
+            <input type="hidden" name="display_order" value="{{ cp.display_order }}">
+            <input type="hidden" name="is_kenya" value="{% if cp.is_kenya %}on{% endif %}">
+            <input type="hidden" name="is_active" value="{% if cp.is_active %}on{% endif %}">
+            <td><strong>{{ cp.country_name }}</strong></td>
+            <td style="display:flex; gap:0.35rem;">
+              <input type="text" name="currency_code" value="{{ cp.currency_code }}" class="form-control" style="width:72px; padding:0.35rem;">
+              <input type="text" name="currency_symbol" value="{{ cp.currency_symbol }}" class="form-control" style="width:64px; padding:0.35rem;">
+            </td>
+            <td><input type="number" step="0.01" name="amount" value="{{ cp.amount }}" class="form-control" style="width:110px; padding:0.35rem;"></td>
+            <td><input type="number" name="duration_days" value="{{ cp.duration_days }}" class="form-control" style="width:70px; padding:0.35rem;"></td>
+            <td><textarea name="payment_instructions" rows="2" class="form-textarea" style="min-width:220px; padding:0.35rem;">{{ cp.payment_instructions }}</textarea></td>
+            <td><button type="submit" class="btn btn-primary btn-pill btn-sm">Update</button></td>
+          </form>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Add New Country Pricing -->
+<div class="card">
+  <h2 style="font-size:1.25rem; margin-bottom:1rem;">Add Another Country</h2>
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="form_type" value="add_country">
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:0.85rem;">
+      <div class="form-group"><label class="form-label">Country Name</label><input type="text" name="country_name" class="form-control" required></div>
+      <div class="form-group"><label class="form-label">Code (e.g. ZM)</label><input type="text" name="country_code" class="form-control"></div>
+      <div class="form-group"><label class="form-label">Currency Code</label><input type="text" name="currency_code" class="form-control" required placeholder="ZMW"></div>
+      <div class="form-group"><label class="form-label">Symbol</label><input type="text" name="currency_symbol" class="form-control" required placeholder="ZK"></div>
+      <div class="form-group"><label class="form-label">Amount</label><input type="number" step="0.01" name="amount" class="form-control" required></div>
+      <div class="form-group"><label class="form-label">Duration (Days)</label><input type="number" name="duration_days" class="form-control" value="30" required></div>
+    </div>
+    <input type="hidden" name="is_active" value="on">
+    <input type="hidden" name="display_order" value="50">
+    <div class="form-group"><label class="form-label">Payment Instructions</label><textarea name="payment_instructions" rows="2" class="form-textarea" required></textarea></div>
+    <button type="submit" class="btn btn-primary btn-pill btn-md">Add Country Pricing</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "member_base.html" %}
+{% block title %}Blocked Members — {{ site_settings.site_name }}{% endblock %}
+
+{% block member_content %}
+<div style="margin-bottom:1.25rem;">
+  <span class="eyebrow" style="margin-bottom:0.2rem;">SAFETY CONTROLS</span>
+  <h1 style="font-size:1.9rem; margin:0;">Blocked Members</h1>
+</div>
+
+<div style="display:grid; gap:0.75rem;">
+  {% for b in blocks %}
+    <div class="card" style="display:flex; align-items:center; justify-content:space-between; gap:1rem;">
+      <div>
+        <div style="font-weight:700;">{{ b.blocked.full_name }}</div>
+        <div style="font-size:0.82rem; color:var(--text-muted);">Blocked on {{ b.created_at|date:"M d, Y" }}</div>
+      </div>
+      <form method="post" action="{% url 'moderation:unblock' b.blocked.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline btn-pill btn-sm">Unblock</button>
+      </form>
+    </div>
+  {% empty %}
+    <div class="card" style="text-align:center; color:var(--text-muted); padding:2.5rem;">You have not blocked any members.</div>
+  {% endfor %}
+</div>
+{% endblock %}

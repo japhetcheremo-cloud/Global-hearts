@@ -1,0 +1,32 @@
+{% extends "member_base.html" %}
+{% block title %}Notifications — {{ site_settings.site_name }}{% endblock %}
+
+{% block member_content %}
+<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:1.25rem;">
+  <div>
+    <span class="eyebrow" style="margin-bottom:0.2rem;">ACTIVITY</span>
+    <h1 style="font-size:1.9rem; margin:0;">Notifications</h1>
+  </div>
+  <form method="post" action="{% url 'moderation:mark_read' %}">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-outline btn-pill btn-sm">Mark all as read</button>
+  </form>
+</div>
+
+<div style="display:grid; gap:0.75rem;">
+  {% for n in notifications %}
+    <div class="card" style="padding:1.1rem 1.25rem; {% if not n.is_read %}border-left:4px solid var(--primary);{% endif %}">
+      <div style="display:flex; justify-content:space-between; gap:1rem; margin-bottom:0.25rem;">
+        <strong>{{ n.title }}</strong>
+        <span style="font-size:0.78rem; color:var(--text-muted);">{{ n.created_at|date:"M d, H:i" }}</span>
+      </div>
+      <p style="margin:0; font-size:0.9rem; color:var(--text-muted);">{{ n.body }}</p>
+      {% if n.link %}
+        <a href="{{ n.link }}" style="display:inline-block; margin-top:0.45rem; font-size:0.84rem; color:var(--primary); font-weight:700;">Open &rarr;</a>
+      {% endif %}
+    </div>
+  {% empty %}
+    <div class="card" style="text-align:center; color:var(--text-muted); padding:2.5rem;">No notifications yet.</div>
+  {% endfor %}
+</div>
+{% endblock %}

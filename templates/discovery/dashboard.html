@@ -1,0 +1,83 @@
+{% extends "member_base.html" %}
+{% block title %}Member Dashboard — {{ site_settings.site_name }}{% endblock %}
+
+{% block member_content %}
+<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:1.25rem;">
+  <div>
+    <span class="eyebrow" style="margin-bottom:0.2rem;">MEMBER DASHBOARD</span>
+    <h1 style="font-size:1.9rem; margin:0;">Karibu, {{ user.full_name }}</h1>
+  </div>
+  <a href="{% url 'discovery:discover' %}" class="btn btn-primary btn-pill btn-md">Discover Singles &rarr;</a>
+</div>
+
+<div class="stat-grid">
+  <div class="card">
+    <div style="font-size:0.78rem; text-transform:uppercase; color:var(--text-muted); font-weight:700;">Membership</div>
+    {% if active_sub %}
+      <div style="font-size:1.35rem; font-weight:700; color:var(--success); margin-top:0.25rem;">Active</div>
+      <div style="font-size:0.82rem; color:var(--text-muted);">Expires {{ active_sub.expires_at|date:"M d, Y" }}</div>
+    {% else %}
+      <div style="font-size:1.35rem; font-weight:700; color:var(--primary); margin-top:0.25rem;">Free Plan</div>
+      <a href="{% url 'billing:membership' %}" style="font-size:0.82rem; color:var(--primary); font-weight:700; text-decoration:underline;">Unlock messaging &rarr;</a>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div style="font-size:0.78rem; text-transform:uppercase; color:var(--text-muted); font-weight:700;">Conversations</div>
+    <div style="font-size:1.6rem; font-weight:700; margin-top:0.2rem;">{{ conversations_count }}</div>
+    <a href="{% url 'messaging:inbox' %}" style="font-size:0.82rem; color:var(--primary); font-weight:600;">{{ unread_messages_count }} unread</a>
+  </div>
+
+  <div class="card">
+    <div style="font-size:0.78rem; text-transform:uppercase; color:var(--text-muted); font-weight:700;">Notifications</div>
+    <div style="font-size:1.6rem; font-weight:700; margin-top:0.2rem;">{{ unread_notifications_count }}</div>
+    <a href="{% url 'moderation:notifications' %}" style="font-size:0.82rem; color:var(--primary); font-weight:600;">View all notices</a>
+  </div>
+</div>
+
+{% if not active_sub %}
+<div class="alert alert-info" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem;">
+  <div>
+    <strong>Ready to start conversations?</strong> Activate your 30-day membership to unlock unlimited private messaging.
+  </div>
+  <a href="{% url 'billing:membership' %}" class="btn btn-primary btn-pill btn-sm">Activate Membership</a>
+</div>
+{% endif %}
+
+<div class="card" style="margin-bottom:1.5rem;">
+  <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem;">
+    <h2 style="font-size:1.35rem; margin:0;">Singles you can meet today</h2>
+    <a href="{% url 'discovery:discover' %}" style="color:var(--primary); font-weight:700; font-size:0.9rem;">Browse all &rarr;</a>
+  </div>
+  <div class="profile-grid">
+    {% for p in recommended %}
+    <article class="profile-card">
+      <div class="profile-card-media">
+        {% if p.primary_photo %}
+          <img src="{{ p.primary_photo.image.url }}" alt="{{ p.user.full_name }}" loading="lazy">
+        {% endif %}
+        <span class="profile-badge-overlay">
+          {% if p.is_online %}<span class="profile-online-dot"></span> Online{% else %}{{ p.country }}{% endif %}
+        </span>
+      </div>
+      <div class="profile-card-body">
+        <h3 style="font-size:1.1rem; margin:0 0 0.2rem;">
+          {{ p.user.full_name }}{% if p.show_age and p.age %}, {{ p.age }}{% endif %}
+        </h3>
+        <p style="font-size:0.83rem; color:var(--primary); font-weight:600; margin:0 0 0.75rem;">
+          {% if p.city %}{{ p.city }}, {% endif %}{{ p.country }}
+        </p>
+        <a href="{% url 'discovery:member_detail' p.pk %}" class="btn btn-outline btn-pill btn-sm" style="width:100%;">View Profile</a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="card">
+  <h2 style="font-size:1.25rem; margin-bottom:0.75rem;">Safety Reminder</h2>
+  <p style="margin:0; color:var(--text-muted); font-size:0.92rem;">
+    Never send money, airtime, or financial details to any member. Use our one-click Report and Block tools anytime you feel uncomfortable.
+  </p>
+</div>
+{% endblock %}

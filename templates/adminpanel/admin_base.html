@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container app-shell">
+  <aside class="app-sidebar">
+    <div style="padding-bottom:0.9rem; margin-bottom:0.85rem; border-bottom:1px solid var(--border);">
+      <span class="eyebrow" style="margin-bottom:0.2rem;">ADMINISTRATION</span>
+      <div style="font-weight:700; font-size:1rem;">{{ user.full_name }}</div>
+      <div style="font-size:0.78rem; color:var(--primary); font-weight:600;">{{ user.get_admin_role_display }}</div>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Administrator navigation">
+      <a href="{% url 'adminpanel:overview' %}" class="sidebar-link {% if request.resolver_match.url_name == 'overview' %}active{% endif %}">Overview &amp; KPIs</a>
+      <a href="{% url 'adminpanel:members' %}" class="sidebar-link {% if request.resolver_match.url_name == 'members' %}active{% endif %}">Members &amp; Roles</a>
+      <a href="{% url 'adminpanel:payments' %}" class="sidebar-link {% if request.resolver_match.url_name == 'payments' %}active{% endif %}">Payments Verification</a>
+      <a href="{% url 'adminpanel:memberships' %}" class="sidebar-link {% if request.resolver_match.url_name == 'memberships' %}active{% endif %}">Memberships &amp; Plans</a>
+      <a href="{% url 'adminpanel:pricing' %}" class="sidebar-link {% if request.resolver_match.url_name == 'pricing' %}active{% endif %}">Pricing &amp; M-Pesa Till</a>
+      <a href="{% url 'adminpanel:reports' %}" class="sidebar-link {% if request.resolver_match.url_name == 'reports' %}active{% endif %}">Reports &amp; Moderation</a>
+      <a href="{% url 'adminpanel:support' %}" class="sidebar-link {% if request.resolver_match.url_name == 'support' %}active{% endif %}">Support Requests</a>
+      <a href="{% url 'adminpanel:care_settings' %}" class="sidebar-link {% if request.resolver_match.url_name == 'care_settings' %}active{% endif %}">WhatsApp &amp; Telegram</a>
+      <a href="{% url 'adminpanel:cms' %}" class="sidebar-link {% if request.resolver_match.url_name == 'cms' %}active{% endif %}">Website Content (CMS)</a>
+      <a href="{% url 'adminpanel:logs' %}" class="sidebar-link {% if request.resolver_match.url_name == 'logs' %}active{% endif %}">Activity Logs</a>
+
+      <hr style="border:none; border-top:1px solid var(--border); margin:0.5rem 0;">
+      <a href="{% url 'discovery:dashboard' %}" class="sidebar-link">Member View &rarr;</a>
+      <a href="/django-admin/" class="sidebar-link">Django Admin &rarr;</a>
+    </nav>
+  </aside>
+
+  <section>
+    {% block admin_content %}{% endblock %}
+  </section>
+</div>
+{% endblock %}

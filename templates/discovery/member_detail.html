@@ -1,0 +1,77 @@
+{% extends "member_base.html" %}
+{% block title %}{{ member_profile.user.full_name }} — {{ site_settings.site_name }}{% endblock %}
+
+{% block member_content %}
+<div style="margin-bottom:1rem;">
+  <a href="{% url 'discovery:discover' %}" style="color:var(--primary); font-weight:600; font-size:0.9rem;">&larr; Back to Discover Singles</a>
+</div>
+
+<div class="card" style="padding:1.75rem;">
+  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:1.75rem; align-items:start;">
+    <div>
+      {% if member_profile.primary_photo %}
+        <img src="{{ member_profile.primary_photo.image.url }}" alt="{{ member_profile.user.full_name }}" style="width:100%; aspect-ratio:4/5; object-fit:cover; border-radius:1.35rem; box-shadow:var(--shadow-soft);">
+      {% endif %}
+
+      {% if member_profile.photos.count > 1 %}
+        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:0.5rem; margin-top:0.75rem;">
+          {% for ph in member_profile.photos.all %}
+            {% if ph.is_approved %}
+              <img src="{{ ph.image.url }}" alt="{{ ph.caption|default:member_profile.user.full_name }}" style="width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:0.75rem; border:1px solid var(--border);">
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    <div>
+      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.5rem; margin-bottom:0.5rem;">
+        {% if member_profile.is_verified %}<span class="status-pill status-active">Verified Member</span>{% endif %}
+        {% if member_profile.is_online %}<span class="status-pill status-active">Online Now</span>{% endif %}
+      </div>
+
+      <h1 style="font-size:2rem; margin-bottom:0.25rem;">
+        {{ member_profile.user.full_name }}{% if member_profile.show_age and member_profile.age %}, {{ member_profile.age }}{% endif %}
+      </h1>
+      <p style="color:var(--primary); font-weight:700; margin:0 0 1rem;">
+        {{ member_profile.get_gender_display }} &middot; {% if member_profile.city %}{{ member_profile.city }}, {% endif %}{{ member_profile.country }}
+      </p>
+
+      <div style="background:var(--bg-blush); border-radius:1rem; padding:1rem 1.15rem; margin-bottom:1.15rem;">
+        <div style="font-size:0.76rem; text-transform:uppercase; font-weight:700; color:var(--text-muted); margin-bottom:0.25rem;">Looking For</div>
+        <div style="font-weight:700;">{{ member_profile.get_looking_for_display }}</div>
+      </div>
+
+      <h2 style="font-size:1.15rem; margin-bottom:0.4rem;">About Me</h2>
+      <p style="color:var(--text-dark); margin:0 0 1.25rem;">
+        {{ member_profile.bio|default:"This member hasn't written a biography yet."|linebreaksbr }}
+      </p>
+
+      {% if member_profile.interests_list %}
+        <h3 style="font-size:1rem; margin-bottom:0.5rem;">Interests</h3>
+        <div style="display:flex; flex-wrap:wrap; gap:0.45rem; margin-bottom:1.5rem;">
+          {% for tag in member_profile.interests_list %}
+            <span style="padding:0.3rem 0.75rem; border-radius:9999px; background:var(--primary-soft); color:var(--primary); font-size:0.82rem; font-weight:600;">{{ tag }}</span>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <div style="display:flex; flex-wrap:wrap; gap:0.75rem; margin-bottom:1.25rem;">
+        <a href="{% url 'messaging:start' member_profile.user.pk %}" class="btn btn-primary btn-pill btn-xl" style="flex:1; min-width:200px;">
+          Start Private Conversation
+        </a>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:0.75rem; border-top:1px solid var(--border); padding-top:1rem;">
+        <form method="post" action="{% url 'moderation:block' member_profile.user.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-outline btn-pill btn-sm">Block Member</button>
+        </form>
+        <a href="{% url 'moderation:report' member_profile.user.pk %}" class="btn btn-outline btn-pill btn-sm" style="color:var(--danger); border-color:#FECACA;">
+          Report Member
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

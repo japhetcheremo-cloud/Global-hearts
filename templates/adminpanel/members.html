@@ -1,0 +1,83 @@
+{% extends "adminpanel/admin_base.html" %}
+{% block title %}Member Management — {{ site_settings.site_name }}{% endblock %}
+
+{% block admin_content %}
+<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:1.25rem;">
+  <div>
+    <span class="eyebrow" style="margin-bottom:0.2rem;">MEMBERS &amp; ROLES</span>
+    <h1 style="font-size:1.9rem; margin:0;">Member Management</h1>
+  </div>
+  <form method="get" style="display:flex; gap:0.5rem;">
+    <input type="text" name="q" class="form-control" value="{{ q }}" placeholder="Search name, email, country...">
+    <button type="submit" class="btn btn-primary btn-pill btn-md">Search</button>
+  </form>
+</div>
+
+<div class="table-responsive">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Member</th>
+        <th>Country &amp; Age</th>
+        <th>Status</th>
+        <th>Admin Role</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for m in members %}
+        <tr>
+          <td>
+            <strong>{{ m.full_name }}</strong><br>
+            <small style="color:var(--text-muted);">{{ m.email }}</small>
+          </td>
+          <td>
+            {{ m.profile.country|default:"—" }}
+            {% if m.profile.age %}<br><small>{{ m.profile.age }} yrs ({{ m.profile.get_gender_display }})</small>{% endif %}
+          </td>
+          <td>
+            {% if m.profile.is_suspended %}
+              <span class="status-pill status-rejected">Suspended</span>
+            {% elif m.profile.is_verified %}
+              <span class="status-pill status-active">Verified</span>
+            {% else %}
+              <span class="status-pill status-pending">Standard</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if user.is_superuser or user.admin_role == 'super_admin' %}
+              <form method="post" action="{% url 'adminpanel:update_role' m.pk %}" style="display:flex; gap:0.35rem; align-items:center;">
+                {% csrf_token %}
+                <select name="admin_role" class="form-select" style="padding:0.35rem 0.5rem; font-size:0.8rem;">
+                  {% for r_val, r_label in admin_roles %}
+                    <option value="{{ r_val }}" {% if m.admin_role == r_val %}selected{% endif %}>{{ r_label }}</option>
+                  {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-outline btn-pill btn-sm">Set</button>
+              </form>
+            {% else %}
+              {{ m.get_admin_role_display }}
+            {% endif %}
+          </td>
+          <td style="display:flex; flex-wrap:wrap; gap:0.4rem;">
+            <form method="post" action="{% url 'adminpanel:toggle_verify' m.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-outline btn-pill btn-sm">
+                {% if m.profile.is_verified %}Unverify{% else %}Verify{% endif %}
+              </button>
+            </form>
+            {% if m != user %}
+              <form method="post" action="{% url 'adminpanel:toggle_suspend' m.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline btn-pill btn-sm" style="color:var(--danger);">
+                  {% if m.profile.is_suspended %}Unsuspend{% else %}Suspend{% endif %}
+                </button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

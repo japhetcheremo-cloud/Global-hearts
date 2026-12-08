@@ -1,0 +1,59 @@
+{% extends "member_base.html" %}
+{% block title %}Private Messages — {{ site_settings.site_name }}{% endblock %}
+
+{% block member_content %}
+<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:1.25rem;">
+  <div>
+    <span class="eyebrow" style="margin-bottom:0.2rem;">PRIVATE MESSAGING</span>
+    <h1 style="font-size:1.9rem; margin:0;">Your Conversations</h1>
+  </div>
+  <a href="{% url 'discovery:discover' %}" class="btn btn-primary btn-pill btn-md">Find Singles to Message</a>
+</div>
+
+{% if not has_active_membership %}
+  <div class="alert alert-info" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem;">
+    <div><strong>Membership Required to Send Messages:</strong> You can view your inbox for free. Upgrade for unlimited private messaging.</div>
+    <a href="{% url 'billing:membership' %}" class="btn btn-primary btn-pill btn-sm">Upgrade Now</a>
+  </div>
+{% endif %}
+
+{% if conversations %}
+  <div style="display:grid; gap:0.75rem;">
+    {% for item in conversations %}
+      <a href="{% url 'messaging:chat_detail' item.conversation.pk %}" class="card" style="display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1.1rem 1.25rem;">
+        <div style="display:flex; align-items:center; gap:0.9rem; min-width:0;">
+          {% if item.other.profile.primary_photo %}
+            <img src="{{ item.other.profile.primary_photo.image.url }}" alt="{{ item.other.full_name }}" style="width:52px; height:52px; border-radius:9999px; object-fit:cover; flex-shrink:0;">
+          {% else %}
+            <span class="icon-circle-warm">{{ item.other.full_name|slice:":1"|upper }}</span>
+          {% endif %}
+          <div style="min-width:0;">
+            <div style="font-weight:700; font-size:1rem;">{{ item.other.full_name }}</div>
+            <div style="font-size:0.86rem; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:460px;">
+              {% if item.last_message %}
+                {% if item.last_message.sender == user %}You: {% endif %}{{ item.last_message.body }}
+              {% else %}
+                No messages yet — say hello!
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        <div style="text-align:right; flex-shrink:0;">
+          {% if item.last_message %}
+            <div style="font-size:0.76rem; color:var(--text-muted);">{{ item.last_message.created_at|date:"M d, H:i" }}</div>
+          {% endif %}
+          {% if item.unread_count %}
+            <span class="badge-count" style="margin-top:0.25rem;">{{ item.unread_count }} new</span>
+          {% endif %}
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card" style="text-align:center; padding:3rem;">
+    <h2 style="font-size:1.35rem;">No conversations yet</h2>
+    <p style="color:var(--text-muted);">Browse singles and tap "Start Private Conversation" on someone you'd like to meet.</p>
+    <a href="{% url 'discovery:discover' %}" class="btn btn-primary btn-pill btn-md">Discover Singles</a>
+  </div>
+{% endif %}
+{% endblock %}
