@@ -24,7 +24,7 @@ ALLOWED_HOSTS = [h.strip() for h in raw_hosts.split(',') if h.strip()]
 
 raw_csrf = os.environ.get(
     'CSRF_TRUSTED_ORIGINS',
-    'http://127.0.0.1:8000,http://localhost:8000',
+    'http://127.0.0.1:8000,http://localhost:8000,https://global-hearts-delta.vercel.app,https://*.vercel.app',
 )
 CSRF_TRUSTED_ORIGINS = [o.strip() for o in raw_csrf.split(',') if o.strip()]
 
@@ -77,6 +77,8 @@ TEMPLATES = [
 WSGI_APPLICATION = 'config.wsgi.application'
 
 DATABASE_URL = os.environ.get('DATABASE_URL', '').strip()
+IS_VERCEL = bool(os.environ.get('VERCEL') or os.environ.get('VERCEL_ENV'))
+
 if DATABASE_URL:
     DATABASES = {
         'default': dj_database_url.parse(
@@ -84,6 +86,13 @@ if DATABASE_URL:
             conn_max_age=600,
             ssl_require=not DEBUG,
         )
+    }
+elif IS_VERCEL:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': '/tmp/global_hearts.sqlite3',
+        }
     }
 else:
     DATABASES = {
@@ -110,6 +119,7 @@ USE_TZ = True
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+WHITENOISE_USE_FINDERS = True
 
 STORAGES = {
     'default': {
